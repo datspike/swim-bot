@@ -23,6 +23,20 @@ func TestIsCommunityBanCandidate(t *testing.T) {
 	}
 }
 
+func TestIsCommunityBanCandidateWithoutQuote(t *testing.T) {
+	msg := &tele.Message{
+		Sender: &tele.User{ID: 1},
+		Chat:   &tele.Chat{ID: -100, Type: tele.ChatSuperGroup},
+		ExternalReply: &tele.ExternalReply{
+			Chat: &tele.Chat{ID: -200, Type: tele.ChatChannel},
+		},
+	}
+
+	if !isCommunityBanCandidate(msg) {
+		t.Fatal("ожидалась community-ban сигнатура для внешнего ответа без quote")
+	}
+}
+
 func TestIsCommunityBanCandidateRejectsForwardAndVia(t *testing.T) {
 	msg := &tele.Message{
 		Sender: &tele.User{ID: 1},

@@ -11,7 +11,7 @@ import (
 	tele "gopkg.in/telebot.v4"
 )
 
-// isCommunityBanCandidate проверяет, что сообщение — ответ с цитатой из канала.
+// isCommunityBanCandidate проверяет, что сообщение — внешний ответ на публикацию канала.
 func isCommunityBanCandidate(msg *tele.Message) bool {
 	if msg == nil || msg.Sender == nil || msg.Sender.IsBot {
 		return false
@@ -19,7 +19,7 @@ func isCommunityBanCandidate(msg *tele.Message) bool {
 	if msg.Via != nil || msg.IsForwarded() {
 		return false
 	}
-	if msg.ExternalReply == nil || msg.Quote == nil {
+	if msg.ExternalReply == nil {
 		return false
 	}
 
