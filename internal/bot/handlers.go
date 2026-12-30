@@ -164,7 +164,7 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	if isMTSQuestionnaireSpamCandidate(msg) {
-		adminMember, adminErr := c.Bot().ChatMemberOf(c.Chat(), msg.Sender)
+		adminMember, adminErr := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
 		if adminErr != nil {
 			b.logger.Warn("mts questionnaire spam admin check failed", "chat_id", chatID, "user_id", msg.Sender.ID, "error", adminErr)
 			return nil
@@ -179,7 +179,7 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	if cfg.CommunityBanEnabled && isCommunityBanCandidate(msg) {
-		adminMember, adminErr := c.Bot().ChatMemberOf(c.Chat(), msg.Sender)
+		adminMember, adminErr := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
 		if adminErr != nil {
 			b.logger.Warn("community ban admin check failed", "chat_id", chatID, "user_id", msg.Sender.ID, "error", adminErr)
 			return nil
@@ -198,7 +198,7 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	// админы освобождены от спам-обработки
-	adminMember, err := c.Bot().ChatMemberOf(c.Chat(), msg.Sender)
+	adminMember, err := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
 	if err != nil {
 		b.logger.Warn("admin check failed in spam detection, skipping", "chat_id", chatID, "user_id", msg.Sender.ID, "error", err)
 		return nil

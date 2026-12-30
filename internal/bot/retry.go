@@ -3,10 +3,21 @@ package bot
 import (
 	"errors"
 	"log/slog"
+	"syscall"
 	"time"
 
 	tele "gopkg.in/telebot.v4"
 )
+
+// spamChatMember один раз повторяет чтение роли после сброса соединения.
+// Повторять так же действия модерации нельзя: Telegram мог уже их выполнить.
+func spamChatMember(api tele.API, chat *tele.Chat, user *tele.User) (*tele.ChatMember, error) {
+	member, err := api.ChatMemberOf(chat, user)
+	if errors.Is(err, syscall.ECONNRESET) {
+		return api.ChatMemberOf(chat, user)
+	}
+	return member, err
+}
 
 // withRetry повторяет fn при получении tele.FloodError, ожидая RetryAfter секунд.
 // При других ошибках возвращает сразу.
