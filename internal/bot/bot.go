@@ -2,6 +2,7 @@ package bot
 
 import (
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/datspike/swim-bot/internal/bot/webhook"
@@ -21,6 +22,7 @@ type Bot struct {
 	ringBuffers   ChatRingBuffers // скользящие окна сообщений per-chat
 	maxMessageAge time.Duration   // порог пропуска старых сообщений (webhook backlog)
 	scheduler     botScheduler
+	spamAdmins    sync.Map // adminKey → cachedAdmin, только для защиты от модерации
 }
 
 // botScheduler задаёт внутренний Seam для времени и отложенных действий.

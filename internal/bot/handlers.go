@@ -164,12 +164,12 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	if isMTSQuestionnaireSpamCandidate(msg) {
-		adminMember, adminErr := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
+		role, adminErr := b.spamRole(c.Bot(), c.Chat(), msg.Sender)
 		if adminErr != nil {
 			b.logger.Warn("mts questionnaire spam admin check failed", "chat_id", chatID, "user_id", msg.Sender.ID, "error", adminErr)
 			return nil
 		}
-		if !isChatAdmin(adminMember.Role) {
+		if !isChatAdmin(role) {
 			b.logger.Info("spam detected",
 				"chat_id", chatID, "user_id", msg.Sender.ID,
 				"trigger", "mts_questionnaire", "message_id", msg.ID,
@@ -179,12 +179,12 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	if cfg.CommunityBanEnabled && isCommunityBanCandidate(msg) {
-		adminMember, adminErr := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
+		role, adminErr := b.spamRole(c.Bot(), c.Chat(), msg.Sender)
 		if adminErr != nil {
 			b.logger.Warn("community ban admin check failed", "chat_id", chatID, "user_id", msg.Sender.ID, "error", adminErr)
 			return nil
 		}
-		if shouldCommunityBan(msg, cfg, adminMember.Role) {
+		if shouldCommunityBan(msg, cfg, role) {
 			b.logger.Info("spam detected",
 				"chat_id", chatID, "user_id", msg.Sender.ID,
 				"trigger", "community_ban", "message_id", msg.ID,
@@ -198,13 +198,13 @@ func (b *Bot) handleSpamDetection(c tele.Context) error {
 	}
 
 	// админы освобождены от спам-обработки
-	adminMember, err := spamChatMember(c.Bot(), c.Chat(), msg.Sender)
+	role, err := b.spamRole(c.Bot(), c.Chat(), msg.Sender)
 	if err != nil {
 		b.logger.Warn("admin check failed in spam detection, skipping", "chat_id", chatID, "user_id", msg.Sender.ID, "error", err)
 		return nil
 	}
-	if isChatAdmin(adminMember.Role) {
-		b.handleAdminSpam(chatID, msg, adminMember.Role, cfg.SpamDeleteTTLSec)
+	if isChatAdmin(role) {
+		b.handleAdminSpam(chatID, msg, role, cfg.SpamDeleteTTLSec)
 		return nil
 	}
 
